@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dbaon"
+version = "0.1.0"
+description = "Postgres slow query, missing/unused index and migration lock-risk checks"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [{name = "DeskWorks AI"}]
+keywords = ["postgres", "postgresql", "slow-query", "index", "migration", "linter", "pg_stat_statements", "dba"]
+classifiers = ["Programming Language :: Python :: 3", "Topic :: Database", "License :: OSI Approved :: MIT License"]
+
+[project.optional-dependencies]
+pg = ["psycopg[binary]>=3.1"]
+
+[project.scripts]
+dbaon = "dbaon.cli:main"
+
+[project.urls]
+Homepage = "https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=pypi"
+Source = "https://github.com/qordjr2037-ctrl/dbaon"

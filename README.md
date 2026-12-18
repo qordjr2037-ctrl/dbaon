@@ -1,0 +1,47 @@
+# dbaon
+
+Postgres checks you can run in one command: slow queries, unused and duplicate indexes, foreign keys without indexes, sequential-scan hot spots, dead tuples, cache hit ratio. Plus a linter that flags migration statements that lock or rewrite tables.
+
+```
+pipx install "git+https://github.com/qordjr2037-ctrl/dbaon#egg=dbaon[pg]"
+dbaon check postgres://user:pass@host:5432/app
+dbaon lint-migration migrations/*.sql
+```
+
+## check
+
+| check | finds |
+|---|---|
+| slow | top statements by total time from pg_stat_statements, with mean time and buffer hit % |
+| unused-indexes | non-unique indexes with idx_scan = 0, largest first |
+| duplicate-indexes | an index whose column list is a prefix of another index |
+| fk-no-index | foreign keys with no index starting with the FK columns |
+| seq-scans | tables over 10k rows read more by seq scan than by index |
+| bloat | dead tuples and last vacuum time |
+| health | cache hit %, connections vs max_connections, idle in transaction, longest transaction |
+
+`--format json` for CI, `--fail-on-findings` to exit 1. Read-only: it only runs SELECTs on pg_catalog and pg_stat views.
+
+## lint-migration
+
+Flags, per statement:
+
+- `CREATE INDEX` without `CONCURRENTLY`
+- `ADD COLUMN ... DEFAULT clock_timestamp()/random()/gen_random_uuid()` (volatile default, table rewrite)
+- `ALTER COLUMN ... TYPE`
+- `SET NOT NULL` (use a `CHECK ... NOT VALID` + `VALIDATE` first)
+- `FOREIGN KEY` / `CHECK` without `NOT VALID`
+- `DROP TABLE/COLUMN`, `RENAME`, `VACUUM FULL`, `CLUSTER`, `LOCK TABLE`
+- a file with risky DDL and no `SET lock_timeout`
+
+Exit code 1 when anything is found, so it can gate a pull request.
+
+```yaml
+- run: pipx run --spec git+https://github.com/qordjr2037-ctrl/dbaon dbaon lint-migration db/migrations/*.sql
+```
+
+## Hosted
+
+Weekly report on your database and a reviewed migration plan before each deploy: https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=github
+
+MIT license.
