@@ -28,6 +28,38 @@ Fails the job when a migration would lock or rewrite a table, and writes the fin
     - id: dbaon-lint-migration
 ```
 
+## Go: fail `go test` on a risky migration
+
+Works with goose, golang-migrate, atlas, sqlc or plain `.sql` files. No database needed.
+
+```
+go get github.com/qordjr2037-ctrl/dbaon
+```
+
+```go
+package migrations_test
+
+import (
+	"testing"
+
+	"github.com/qordjr2037-ctrl/dbaon"
+)
+
+func TestMigrationsDoNotLockTables(t *testing.T) {
+	found, err := dbaon.LintGlob("migrations/*.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for file, fs := range found {
+		for _, f := range fs {
+			t.Errorf("%s: %s\n  %s", file, f.Risk, f.Statement)
+		}
+	}
+}
+```
+
+CLI without Python: `go install github.com/qordjr2037-ctrl/dbaon/cmd/dbaon@latest` then `dbaon lint-migration migrations/*.sql`.
+
 ## check
 
 | check | finds |
