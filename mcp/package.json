@@ -1,0 +1,38 @@
+{
+  "name": "dbaon-mcp",
+  "version": "0.1.0",
+  "description": "MCP server and CLI that flags Postgres migration statements that lock or rewrite tables",
+  "mcpName": "io.github.qordjr2037-ctrl/dbaon",
+  "main": "index.js",
+  "bin": {
+    "dbaon-mcp": "index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "modelcontextprotocol",
+    "postgres",
+    "postgresql",
+    "migration",
+    "lint",
+    "database",
+    "supabase",
+    "ddl"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qordjr2037-ctrl/dbaon.git",
+    "directory": "mcp"
+  },
+  "homepage": "https://github.com/qordjr2037-ctrl/dbaon/tree/main/mcp",
+  "author": "DeskWorks AI",
+  "engines": {
+    "node": ">=18"
+  }
+}
