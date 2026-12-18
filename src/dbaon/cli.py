@@ -6,7 +6,7 @@ import sys
 
 from . import __version__
 
-LINK = "https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=pypi"
+LINK = "https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=dbaon-cli"
 
 CHECKS = {}
 
