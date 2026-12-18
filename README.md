@@ -8,6 +8,26 @@ dbaon check postgres://user:pass@host:5432/app
 dbaon lint-migration migrations/*.sql
 ```
 
+## GitHub Action
+
+```yaml
+- uses: actions/checkout@v4
+- uses: qordjr2037-ctrl/dbaon@v1
+  with:
+    files: "db/migrations/**/*.sql"
+```
+
+Fails the job when a migration would lock or rewrite a table, and writes the findings to the job summary.
+
+## pre-commit
+
+```yaml
+- repo: https://github.com/qordjr2037-ctrl/dbaon
+  rev: v1
+  hooks:
+    - id: dbaon-lint-migration
+```
+
 ## check
 
 | check | finds |

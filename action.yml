@@ -1,0 +1,52 @@
+name: Postgres Migration Lock Lint (dbaon)
+description: Flags Postgres migration SQL that locks or rewrites tables, e.g. CREATE INDEX without CONCURRENTLY or SET NOT NULL.
+author: DeskWorks AI
+branding:
+  icon: database
+  color: blue
+inputs:
+  files:
+    description: Space-separated globs of migration .sql files
+    required: false
+    default: "**/migrations/**/*.sql"
+  fail:
+    description: Fail the job when risky statements are found (true or false)
+    required: false
+    default: "true"
+outputs:
+  findings:
+    description: Exit code of the linter (0 clean, 1 risky statements found)
+    value: ${{ steps.lint.outputs.rc }}
+runs:
+  using: composite
+  steps:
+    - id: lint
+      shell: bash
+      env:
+        DBAON_FILES: ${{ inputs.files }}
+        DBAON_FAIL: ${{ inputs.fail }}
+        DBAON_SRC: ${{ github.action_path }}
+      run: |
+        python3 -m venv "$RUNNER_TEMP/dbaon-venv"
+        "$RUNNER_TEMP/dbaon-venv/bin/pip" install --quiet --disable-pip-version-check "$DBAON_SRC"
+        shopt -s globstar nullglob
+        files=()
+        for g in $DBAON_FILES; do for f in $g; do [ -f "$f" ] && files+=("$f"); done; done
+        if [ ${#files[@]} -eq 0 ]; then echo "dbaon: no files matched: $DBAON_FILES"; echo "rc=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+        set +e
+        out=$("$RUNNER_TEMP/dbaon-venv/bin/dbaon" lint-migration "${files[@]}" 2>&1); rc=$?
+        set -e
+        echo "$out"
+        echo "rc=$rc" >> "$GITHUB_OUTPUT"
+        {
+          echo "### dbaon migration lint"
+          echo
+          echo "Checked ${#files[@]} file(s)."
+          echo
+          echo '```'
+          echo "$out"
+          echo '```'
+          echo
+          echo "Live-database checks (slow queries, unused and duplicate indexes, FKs without index) and a weekly report: https://4eok.185.8.106.224.sslip.io/h/L109?lang=en&utm_source=gh-action&utm_medium=summary"
+        } >> "$GITHUB_STEP_SUMMARY"
+        if [ "$rc" -ne 0 ] && [ "$DBAON_FAIL" = "true" ]; then exit "$rc"; fi

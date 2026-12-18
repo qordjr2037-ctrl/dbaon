@@ -1,0 +1,6 @@
+- id: dbaon-lint-migration
+  name: dbaon migration lint
+  description: Flag Postgres migration SQL that locks or rewrites tables
+  entry: dbaon lint-migration
+  language: python
+  files: (^|/)migrations?/.*\.sql$
