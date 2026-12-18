@@ -8,6 +8,14 @@ dbaon check postgres://user:pass@host:5432/app
 dbaon lint-migration migrations/*.sql
 ```
 
+## MCP server for coding agents
+
+Let Claude Code, Cursor or Cline check a migration before applying it ([dbaon-mcp](mcp/), listed in the official MCP Registry as `io.github.qordjr2037-ctrl/dbaon`):
+
+```
+claude mcp add dbaon -- npx -y dbaon-mcp
+```
+
 ## GitHub Action
 
 ```yaml
