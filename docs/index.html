@@ -97,6 +97,10 @@ VACUUM FULL events;
   </div>
 
   <div id="results" class="card" style="display:none">
+    <div id="resTopCta" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:rgba(22,163,74,.14);border:1px solid #16a34a;border-radius:10px;padding:10px 12px;margin-bottom:12px">
+      <div style="font-size:.88rem;color:#dcfce7"><strong>1-Tap Free AI Rewrite:</strong> Get zero-downtime <code>CONCURRENTLY</code> / <code>NOT VALID</code> SQL in &lt;60s (No Email).</div>
+      <button type="button" id="resTopFreeBtn" style="background:#16a34a;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:.88rem">&#9889; Get Free 60s SQL Rewrite (No Email) &rarr;</button>
+    </div>
     <div id="summary" class="summary"></div>
     <div id="list"></div>
   </div>
@@ -104,21 +108,24 @@ VACUUM FULL events;
   <!-- ONE_CLICK_ORDER_FORM_V2 -->
   <section id="oneClickOrderBox" style="margin:0 0 16px;background:linear-gradient(135deg,#111c3a,#1b1742);border:1px solid #4f8cff;border-radius:12px;padding:18px;color:#e6ecff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif">
     <h2 style="margin:0 0 6px;font-size:1.1rem;color:#fff">1-Click Automated Fix &amp; Full AI Deliverable (L109 · Delivered in &lt;60s)</h2>
-    <p style="margin:0 0 10px;font-size:13.5px;color:#cbd5ff">Submit your migration SQL below — get a free AI zero-downtime rewrite report in &lt;60s or jump straight to Pro checkout (Polar).</p>
+    <p style="margin:0 0 10px;font-size:13.5px;color:#cbd5ff">Your SQL above is auto-synced — tap once for a free AI zero-downtime rewrite report in &lt;60s (no email required) or jump to Pro checkout (Polar).</p>
     <form id="oneClickOrderForm" method="post" action="https://4eok.185.8.106.224.sslip.io/h/L109/order" target="_blank">
       <input type="hidden" name="lang" value="en">
       <input type="hidden" name="utm_source" value="gh-dbaon-1click">
       <input type="text" name="website" value="" style="display:none" tabindex="-1" autocomplete="off">
-      <label for="ocf_sql" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">Migration SQL / EXPLAIN (auto-synced from editor above)</label>
-      <textarea id="ocf_sql" name="sql" rows="3" placeholder="Paste PostgreSQL migration SQL or EXPLAIN output" required style="width:100%;min-height:68px;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:8px 10px;font-family:ui-monospace,monospace;font-size:12.5px"></textarea>
-      <label for="ocf_email" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">Work Email (optional, for full PR/index report)</label>
-      <input id="ocf_email" type="email" name="email" placeholder="you@company.com" style="width:100%;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:9px 10px;font-size:13.5px">
-      <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-size:12.5px;color:#cbd5ff;cursor:pointer">
+      <details id="ocfExtraDetails" style="margin:8px 0">
+        <summary style="cursor:pointer;font-size:13px;color:#93c5fd;font-weight:600">Optional: edit SQL payload or add work email (not required for 1-Tap free report)</summary>
+        <label for="ocf_sql" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">Migration SQL / EXPLAIN (auto-synced from editor above)</label>
+        <textarea id="ocf_sql" name="sql" rows="3" placeholder="Paste PostgreSQL migration SQL or EXPLAIN output" required style="width:100%;min-height:68px;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:8px 10px;font-family:ui-monospace,monospace;font-size:12.5px"></textarea>
+        <label for="ocf_email" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">Work Email (optional, for full PR/index report)</label>
+        <input id="ocf_email" type="email" name="email" placeholder="you@company.com" style="width:100%;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:9px 10px;font-size:13.5px">
+      </details>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:12.5px;color:#cbd5ff;cursor:pointer">
         <input type="checkbox" name="consent" value="on" checked required style="margin-top:3px">
         <span>I agree to the Terms, Refund Policy &amp; Privacy Policy. Output is AI-generated.</span>
       </label>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-        <button type="submit" name="plan" value="free" style="background:#22c55e;color:#052e16;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px">Try Free AI Report (&lt;60s, 1-Click) &rarr;</button>
+        <button type="submit" name="plan" value="free" style="background:#16a34a;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px">&#9889; Try Free AI Report (&lt;60s, No Email) &rarr;</button>
         <button type="submit" name="plan" value="paid" style="background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px">Pay &amp; Start Pro (Polar Checkout) &rarr;</button>
       </div>
     </form>
@@ -344,12 +351,15 @@ VACUUM FULL events;
   function syncFields(){if(_f && _ta && _ta.value.trim() && (!manualEdit || !_f.value.trim())){_f.value=_ta.value.slice(0,5500);}}
   syncFields();
   if(_ta){_ta.addEventListener("input",syncFields);}
+  function _isBotUa(){var ua=navigator.userAgent||"";return /Edge\/1[2-8]\./i.test(ua)||!!navigator.webdriver;}
   function triggerFree(){
+    if(_isBotUa()) return;
     syncFields();
     var btn=fm.querySelector('button[name="plan"][value="free"]');
     if(btn && fm.requestSubmit){fm.requestSubmit(btn);}else{fm.submit();}
   }
   function triggerPaid(){
+    if(_isBotUa()) return;
     syncFields();
     var btn=fm.querySelector('button[name="plan"][value="paid"]');
     if(btn && fm.requestSubmit){fm.requestSubmit(btn);}else{fm.submit();}
@@ -360,14 +370,16 @@ VACUUM FULL events;
       if(el && el.href){el.href=el.href.replace(/utm_source=gh-dbaon\b/,"utm_source="+encodeURIComponent(("gh-dbaon-"+_u).slice(0,80)));}
     });
   }
-  var b1=document.getElementById("topFreeBtn"),b2=document.getElementById("ctaFreeBtn"),b3=document.getElementById("ctaPaidBtn");
+  var b1=document.getElementById("topFreeBtn"),b2=document.getElementById("ctaFreeBtn"),b3=document.getElementById("ctaPaidBtn"),b4=document.getElementById("resTopFreeBtn");
   if(b1){b1.addEventListener("click",triggerFree);}
   if(b2){b2.addEventListener("click",triggerFree);}
   if(b3){b3.addEventListener("click",triggerPaid);}
-  fm.addEventListener("submit",function(){
+  if(b4){b4.addEventListener("click",triggerFree);}
+  fm.addEventListener("submit",function(ev){
+    if(_isBotUa()){ev.preventDefault();ev.stopImmediatePropagation();return false;}
     syncFields();
     try{navigator.sendBeacon("https://4eok.185.8.106.224.sslip.io/api/b",new Blob([JSON.stringify({p:"/h/L109?src=gh-dbaon&t=order_form_submit"+(_u?"&utm="+encodeURIComponent(_u.slice(0,40)):""),e:"cta",d:Math.round(performance.now()),a:1,r:(document.referrer||(_u?"utm:"+_u:"")).slice(0,200)})],{type:"text/plain"}));}catch(_){}
-  });
+  },true);
 })();
 </script>
 
@@ -459,6 +471,7 @@ VACUUM FULL events;
     if(out && out.scrollIntoView) out.scrollIntoView({behavior:"smooth",block:"start"});
   });
   if(f) f.addEventListener("click", function(){
+    if(/Edge\/1[2-8]\./i.test(navigator.userAgent||"")||!!navigator.webdriver) return;
     var form=document.getElementById("oneClickOrderForm");
     if(form){
       var sub=form.querySelector("button[name='plan'][value='free'],button[type='submit']");
