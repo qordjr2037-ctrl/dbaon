@@ -430,5 +430,57 @@ VACUUM FULL events;
   });
 })();
 </script>
+
+<style>
+#mobStickyBar{display:none}
+@media (max-width:820px){
+  body{padding-bottom:72px}
+  #mobStickyBar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(15,23,42,.96);backdrop-filter:blur(8px);padding:10px 12px;border-top:1px solid #334155;box-shadow:0 -4px 16px rgba(0,0,0,.35)}
+  #mobStickyBar button{flex:1;min-height:44px;border:0;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;padding:8px 6px}
+  #mobStickyAudit{background:#334155;color:#f8fafc}
+  #mobStickyFree{flex:1.45;background:#16a34a;color:#fff}
+  #mobStickyShare{background:#1e293b;color:#93c5fd;border:1px solid #334155 !important}
+}
+</style>
+<div id="mobStickyBar" role="region" aria-label="Quick mobile actions">
+  <button type="button" id="mobStickyAudit">&#9654; Audit</button>
+  <button type="button" id="mobStickyFree">&#9889; Free 5s Report</button>
+  <button type="button" id="mobStickyShare">&#128279; Share #r=</button>
+</div>
+<script>
+(function(){
+  var a=document.getElementById("mobStickyAudit");
+  var f=document.getElementById("mobStickyFree");
+  var s=document.getElementById("mobStickyShare");
+  if(a) a.addEventListener("click", function(){
+    var btn=document.getElementById("btnRun")||document.getElementById("runBtn")||document.querySelector("button[onclick*='run']");
+    if(btn) btn.click();
+    var out=document.getElementById("out")||document.getElementById("results")||document.querySelector("main");
+    if(out && out.scrollIntoView) out.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  if(f) f.addEventListener("click", function(){
+    var form=document.getElementById("oneClickOrderForm");
+    if(form){
+      var sub=form.querySelector("button[name='plan'][value='free'],button[type='submit']");
+      if(sub){ sub.click(); return; }
+      form.submit();
+      return;
+    }
+    var box=document.getElementById("oneClickOrderBox")||document.getElementById("ctaBox");
+    if(box && box.scrollIntoView) box.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  if(s) s.addEventListener("click", function(){
+    var sb=document.getElementById("btnShare")||document.getElementById("shareBtn");
+    if(sb){ sb.click(); s.textContent="Copied!"; setTimeout(function(){s.textContent="Share #r=";},1800); return; }
+    var u=location.href;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(u).then(function(){
+        s.textContent="Copied!"; setTimeout(function(){s.textContent="Share #r=";},1800);
+      }).catch(function(){});
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
