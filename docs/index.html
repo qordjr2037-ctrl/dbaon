@@ -88,17 +88,6 @@ VACUUM FULL events;
       <a id="ctaLink" class="btn cta" href="https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=gh-dbaon&amp;utm_medium=webtool&amp;utm_campaign=result_cta" target="_blank" rel="noopener">Activate DBAOn Pro (Zero-Downtime Guard) &rarr;</a>
       <button id="btnCopyMcp" class="sec">Copy Claude / Cursor MCP Command</button>
     </div>
-    <form id="orderFormL109" method="post" action="https://4eok.185.8.106.224.sslip.io/h/L109/order" target="_blank" style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(79,140,255,.35)">
-      <input type="hidden" name="lang" value="en">
-      <input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px" aria-hidden="true">
-      <div style="font-size:.86rem;font-weight:600;margin-bottom:8px;color:#dbe6ff">1-Click Zero-Downtime Rewrite Request (uses your SQL above):</div>
-      <textarea id="orderSql" name="sql" required style="display:none"></textarea>
-      <div class="row" style="margin-top:0">
-        <input type="email" name="email" placeholder="work@company.com (optional for report)" maxlength="600" style="flex:1;min-width:200px;background:#080c19;color:#e6ecff;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:.88rem">
-        <label style="font-size:.82rem;color:#cbd5ff;display:flex;align-items:center;gap:6px"><input type="checkbox" name="consent" value="on" required checked> Consent to process SQL</label>
-        <button type="submit" class="cta">Submit 1-Click Order &rarr;</button>
-      </div>
-    </form>
   </div>
 
   <div id="results" class="card" style="display:none">
@@ -269,6 +258,13 @@ VACUUM FULL events;
     acts += 1;
     sendB("act", "cta");
   });
+  const topCtaEl = document.getElementById("topCtaLink");
+  if (topCtaEl) {
+    topCtaEl.addEventListener("click", () => {
+      acts += 1;
+      sendB("act", "cta");
+    });
+  }
   document.getElementById("btnCopyMcp").addEventListener("click", () => {
     acts += 1;
     navigator.clipboard && navigator.clipboard.writeText("claude mcp add dbaon -- npx -y dbaon-mcp").catch(()=>{});
