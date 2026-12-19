@@ -125,7 +125,7 @@ VACUUM FULL events;
     <form id="oneClickOrderForm" method="post" action="https://4eok.185.8.106.224.sslip.io/h/L109/order" target="_blank">
       <input type="hidden" name="lang" value="en">
       <input type="hidden" name="utm_source" value="gh-dbaon-1click">
-      <input type="text" name="website" value="" style="display:none" tabindex="-1" autocomplete="off">
+      <input type="hidden" name="website" value="">
       <details id="ocfExtraDetails" style="margin:8px 0">
         <summary style="cursor:pointer;font-size:13px;color:#93c5fd;font-weight:600">Optional: edit SQL payload or add work email (not required for 1-Tap free report)</summary>
         <label for="ocf_sql" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">Migration SQL / EXPLAIN (auto-synced from editor above)</label>
@@ -569,6 +569,8 @@ VACUUM FULL events;
     if (isAutoBot()){
       ev.preventDefault(); ev.stopImmediatePropagation(); return false;
     }
+    var hp = fm.querySelector('input[name="website"]');
+    if (hp) hp.value = "";
     var recent = window._devTapTrustedTs && (Date.now() - window._devTapTrustedTs) <= 2500;
     if (!ev.isTrusted && !recent){
       ev.preventDefault(); ev.stopImmediatePropagation(); return false;
