@@ -60,8 +60,11 @@ footer a{color:#93c5fd}
   </header>
 
   <div style="background:linear-gradient(90deg,#1d4ed8,#7c3aed);border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
-    <div style="font-size:.92rem;color:#fff"><strong>DBAOn Pro</strong> — Auto-block table-locking PRs &amp; rewrite slow Postgres migrations into zero-downtime <code>CONCURRENTLY</code> / <code>NOT VALID</code> SQL.</div>
-    <a id="topCtaLink" class="btn" style="background:#fff;color:#0f172a" href="https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=gh-dbaon&amp;utm_medium=top_bar" target="_blank" rel="noopener">Start DBAOn Pro (1-Click) &rarr;</a>
+    <div style="font-size:.92rem;color:#fff"><strong>DBAOn</strong> — Auto-block table-locking PRs &amp; rewrite slow Postgres migrations into zero-downtime <code>CONCURRENTLY</code> / <code>NOT VALID</code> SQL in &lt;60s.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" id="topFreeBtn" style="background:#22c55e;color:#052e16;font-weight:700">Free AI Rewrite (&lt;60s, 1-Click) &rarr;</button>
+      <a id="topCtaLink" class="btn" style="background:#fff;color:#0f172a" href="https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=gh-dbaon&amp;utm_medium=top_bar" target="_blank" rel="noopener">Start DBAOn Pro &rarr;</a>
+    </div>
   </div>
 
   <div class="card">
@@ -86,6 +89,7 @@ VACUUM FULL events;
     <h2 id="ctaTitle">Need automated PR lock-blocking + continuous Postgres slow-query fixes?</h2>
     <p>DBAOn Pro connects to your GitHub PRs and Postgres <code>pg_stat_statements</code> to block table-locking migrations, auto-generate zero-downtime <code>CONCURRENTLY</code> / <code>NOT VALID</code> rewrites, and track index bloat 24/7.</p>
     <div class="row" style="margin-top:0">
+      <button type="button" id="ctaFreeBtn" style="background:#22c55e;color:#052e16;font-weight:700">Get Free Zero-Downtime SQL Rewrite (&lt;60s) &rarr;</button>
       <a id="ctaLink" class="btn cta" href="https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=gh-dbaon&amp;utm_medium=webtool&amp;utm_campaign=result_cta" target="_blank" rel="noopener">Activate DBAOn Pro (Zero-Downtime Guard) &rarr;</a>
       <button id="btnCopyMcp" class="sec">Copy Claude / Cursor MCP Command</button>
     </div>
@@ -331,14 +335,25 @@ VACUUM FULL events;
   if(!fm)return;
   var _f=document.getElementById("ocf_sql");
   var _ta=document.getElementById("sql");
+  var _u=new URLSearchParams(location.search).get("utm_source")||"";
+  var _uIn=fm.querySelector('input[name="utm_source"]');
+  if(_u && _uIn){_uIn.value=("gh-dbaon-"+_u).slice(0,80);}
   var manualEdit=false;
   if(_f){_f.addEventListener("input",function(){manualEdit=true;});}
   function syncFields(){if(_f && _ta && _ta.value.trim() && (!manualEdit || !_f.value.trim())){_f.value=_ta.value.slice(0,5500);}}
   syncFields();
   if(_ta){_ta.addEventListener("input",syncFields);}
+  function triggerFree(){
+    syncFields();
+    var btn=fm.querySelector('button[name="plan"][value="free"]');
+    if(btn && fm.requestSubmit){fm.requestSubmit(btn);}else{fm.submit();}
+  }
+  var b1=document.getElementById("topFreeBtn"),b2=document.getElementById("ctaFreeBtn");
+  if(b1){b1.addEventListener("click",triggerFree);}
+  if(b2){b2.addEventListener("click",triggerFree);}
   fm.addEventListener("submit",function(){
     syncFields();
-    try{navigator.sendBeacon("https://4eok.185.8.106.224.sslip.io/api/b",new Blob([JSON.stringify({p:"/h/L109?src=gh-dbaon&t=order_form_submit",e:"cta",d:Math.round(performance.now()),a:1,r:(document.referrer||"").slice(0,200)})],{type:"text/plain"}));}catch(_){}
+    try{navigator.sendBeacon("https://4eok.185.8.106.224.sslip.io/api/b",new Blob([JSON.stringify({p:"/h/L109?src=gh-dbaon&t=order_form_submit"+(_u?"&utm="+encodeURIComponent(_u.slice(0,40)):""),e:"cta",d:Math.round(performance.now()),a:1,r:(document.referrer||(_u?"utm:"+_u:"")).slice(0,200)})],{type:"text/plain"}));}catch(_){}
   });
 })();
 </script>
