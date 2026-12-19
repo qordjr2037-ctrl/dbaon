@@ -10,11 +10,20 @@ dbaon lint-migration migrations/*.sql
 
 ## MCP server for coding agents
 
-Let Claude Code, Cursor or Cline check a migration before applying it ([dbaon-mcp](mcp/), listed in the official MCP Registry as `io.github.qordjr2037-ctrl/dbaon`):
+Let Claude Code, Cursor or Cline check a migration before applying it ([dbaon-mcp](mcp/), listed in the official MCP Registry as `io.github.qordjr2037-ctrl/dbaon` and on [Glama](https://glama.ai/mcp/servers/@qordjr2037-ctrl/dbaon)):
 
 ```
 claude mcp add dbaon -- npx -y dbaon-mcp
 ```
+
+### Glama MCP server listing
+
+[![dbaon MCP server](https://glama.ai/mcp/servers/@qordjr2037-ctrl/dbaon/badges/card.svg)](https://glama.ai/mcp/servers/@qordjr2037-ctrl/dbaon)
+
+On the [dbaon Glama listing](https://glama.ai/mcp/servers/@qordjr2037-ctrl/dbaon) you can:
+
+- browse the server's tools (`lint_migration`) and check its quality score
+- test the server online before installing using [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ## GitHub Action
 
