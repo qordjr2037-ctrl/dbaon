@@ -111,8 +111,11 @@ VACUUM FULL events;
 
   <div id="results" class="card" style="display:none">
     <div id="resTopCta" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:rgba(22,163,74,.14);border:1px solid #16a34a;border-radius:10px;padding:10px 12px;margin-bottom:12px">
-      <div style="font-size:.88rem;color:#dcfce7"><strong>1-Tap Free AI Rewrite:</strong> Get zero-downtime <code>CONCURRENTLY</code> / <code>NOT VALID</code> SQL in &lt;60s (No Email).</div>
-      <button type="button" id="resTopFreeBtn" style="background:#16a34a;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:.88rem">&#9889; Get Free 60s SQL Rewrite (No Email) &rarr;</button>
+      <div style="font-size:.88rem;color:#dcfce7"><strong>1-Tap AI Rewrite:</strong> Get zero-downtime <code>CONCURRENTLY</code> / <code>NOT VALID</code> SQL in &lt;60s (No Email) or unlock Full Pro Pack.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="resTopFreeBtn" style="background:#16a34a;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:.88rem">&#9889; Free 60s SQL Rewrite &rarr;</button>
+        <button type="button" id="resTopPaidBtn" style="background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:.88rem">&#128179; 1-Click Pro Checkout (Polar) &rarr;</button>
+      </div>
     </div>
     <div id="summary" class="summary"></div>
     <div id="list"></div>
@@ -416,12 +419,13 @@ VACUUM FULL events;
       if(el && el.href){el.href=el.href.replace(/utm_source=gh-dbaon\b/,"utm_source="+encodeURIComponent(("gh-dbaon-"+_u).slice(0,80)));}
     });
   }
-  var b1=document.getElementById("topFreeBtn"),b2=document.getElementById("ctaFreeBtn"),b3=document.getElementById("ctaPaidBtn"),b4=document.getElementById("resTopFreeBtn"),b5=document.getElementById("phFreeBtn");
+  var b1=document.getElementById("topFreeBtn"),b2=document.getElementById("ctaFreeBtn"),b3=document.getElementById("ctaPaidBtn"),b4=document.getElementById("resTopFreeBtn"),b5=document.getElementById("phFreeBtn"),b6=document.getElementById("resTopPaidBtn");
   if(b1){b1.addEventListener("click",triggerFree);}
   if(b2){b2.addEventListener("click",triggerFree);}
   if(b3){b3.addEventListener("click",triggerPaid);}
   if(b4){b4.addEventListener("click",triggerFree);}
   if(b5){b5.addEventListener("click",triggerFree);}
+  if(b6){b6.addEventListener("click",triggerPaid);}
   var phEl=document.getElementById("phBanner");
   var _isPh=/producthunt/i.test(location.search||"")||/producthunt/i.test(document.referrer||"");
   if(phEl && _isPh){phEl.style.display="flex";}
