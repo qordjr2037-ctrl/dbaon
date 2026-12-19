@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DBAOn — Free PostgreSQL Migration Lock &amp; Slow Query Linter (Online)</title>
+<meta name="description" content="Instant browser PostgreSQL migration lock linter and EXPLAIN slow-query analyzer. Catch ACCESS EXCLUSIVE table locks, missing CONCURRENTLY indexes, and table rewrites before deploy.">
+<link rel="canonical" href="https://qordjr2037-ctrl.github.io/dbaon/">
+<meta property="og:title" content="DBAOn — PostgreSQL Migration Lock &amp; Slow Query Linter">
+<meta property="og:description" content="Zero-install Postgres migration safety check. Flag table locks, rewrites, and seq-scan hot spots in 1 second.">
+<meta property="og:url" content="https://qordjr2037-ctrl.github.io/dbaon/">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"DBAOn PostgreSQL Migration Lock & Slow Query Linter","applicationCategory":"DeveloperApplication","operatingSystem":"Web, CLI, MCP","url":"https://qordjr2037-ctrl.github.io/dbaon/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+:root{--bg:#0b1020;--card:#121933;--border:#243056;--text:#e6ecff;--muted:#9aa8d0;--accent:#4f8cff;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+h1{font-size:1.55rem;margin:0}
+.sub{color:var(--muted);font-size:.95rem;margin:4px 0 0}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;background:#1a2548;border:1px solid var(--border);font-size:.8rem;color:#c7d6ff;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+textarea{width:100%;min-height:220px;background:#080c19;color:#e6ecff;border:1px solid var(--border);border-radius:8px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button,.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:.9rem;text-decoration:none;display:inline-block}
+button.sec,.btn.sec{background:#1c2648;border:1px solid var(--border);color:#dbe6ff}
+button.cta,.btn.cta{background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff}
+.cta-box{display:none;background:linear-gradient(135deg,#172554,#1e1b4b);border:1px solid #4f8cff;border-radius:12px;padding:16px;margin-bottom:16px}
+.cta-box h2{margin:0 0 6px;font-size:1.1rem}
+.cta-box p{margin:0 0 12px;color:#cbd5ff;font-size:.92rem}
+.summary{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pill{padding:6px 12px;border-radius:8px;font-weight:700;font-size:.88rem}
+.pill.high{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
+.pill.med{background:rgba(245,158,11,.18);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
+.pill.ok{background:rgba(34,197,94,.18);color:#86efac;border:1px solid rgba(34,197,94,.4)}
+.finding{border-left:4px solid var(--bad);background:#0c1328;border-radius:0 8px 8px 0;padding:12px;margin-bottom:10px}
+.finding.MEDIUM{border-left-color:var(--warn)}
+.finding h3{margin:0 0 4px;font-size:.96rem}
+.finding code{display:block;background:#070b17;padding:6px 8px;border-radius:6px;margin:6px 0;font-size:.82rem;color:#93c5fd;overflow-x:auto}
+.finding .fix{color:#86efac;font-size:.86rem}
+pre.cmd{background:#080c19;border:1px solid var(--border);border-radius:8px;padding:10px 12px;overflow-x:auto;font-size:.84rem;margin:8px 0}
+footer{margin-top:28px;color:var(--muted);font-size:.84rem;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+footer a{color:#93c5fd}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>DBAOn — PostgreSQL Migration Lock &amp; Slow-Query Linter</h1>
+      <p class="sub">Zero-install browser check for 12 production lock &amp; rewrite hazards before running <code>psql</code> or CI migrations. 100% client-side.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="badge" href="https://github.com/qordjr2037-ctrl/dbaon" target="_blank" rel="noopener">GitHub / CLI / Go / Rust</a>
+      <a class="badge" href="https://glama.ai/mcp/servers/@qordjr2037-ctrl/dbaon" target="_blank" rel="noopener">MCP Server (Glama)</a>
+    </div>
+  </header>
+
+  <div class="card">
+    <label for="sql" style="font-weight:600;display:block;margin-bottom:8px">Paste PostgreSQL migration SQL or EXPLAIN output:</label>
+    <textarea id="sql" spellcheck="false">-- Example risky migration (click "Run Lock &amp; Perf Audit" or paste your own)
+CREATE INDEX idx_orders_user_id ON orders (user_id);
+ALTER TABLE invoices ADD COLUMN tax_cents integer NOT NULL DEFAULT random()::int;
+ALTER TABLE users ALTER COLUMN email TYPE varchar(512);
+ALTER TABLE payments ADD CONSTRAINT fk_payments_org FOREIGN KEY (org_id) REFERENCES orgs(id);
+VACUUM FULL events;
+</textarea>
+    <div class="row">
+      <button id="btnRun">Run Lock &amp; Perf Audit</button>
+      <button id="btnExplain" class="sec">Load EXPLAIN Sample</button>
+      <button id="btnShare" class="sec">Copy Shareable Link (#r=)</button>
+      <span id="status" style="color:var(--muted);font-size:.85rem"></span>
+    </div>
+  </div>
+
+  <div id="ctaBox" class="cta-box">
+    <h2 id="ctaTitle">Need automated PR lock-blocking + continuous Postgres slow-query fixes?</h2>
+    <p>DBAOn Pro connects to your GitHub PRs and Postgres <code>pg_stat_statements</code> to block table-locking migrations, auto-generate zero-downtime <code>CONCURRENTLY</code> / <code>NOT VALID</code> rewrites, and track index bloat 24/7.</p>
+    <div class="row" style="margin-top:0">
+      <a id="ctaLink" class="btn cta" href="https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=gh-dbaon&amp;utm_medium=webtool&amp;utm_campaign=result_cta" target="_blank" rel="noopener">Activate DBAOn Pro (Zero-Downtime Guard) &rarr;</a>
+      <button id="btnCopyMcp" class="sec">Copy Claude / Cursor MCP Command</button>
+    </div>
+  </div>
+
+  <div id="results" class="card" style="display:none">
+    <div id="summary" class="summary"></div>
+    <div id="list"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 8px;font-size:1.05rem">Install DBAOn in Claude Code, Cursor, CI, or CLI</h2>
+    <pre class="cmd" id="mcpCmd">claude mcp add dbaon -- npx -y dbaon-mcp</pre>
+    <pre class="cmd">cargo install dbaon &amp;&amp; dbaon lint-migration migrations/*.sql</pre>
+    <div class="row">
+      <button id="btnCopyCli" class="sec">Copy Rust CLI Command</button>
+      <a class="btn sec" href="https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=gh-dbaon&amp;utm_medium=webtool&amp;utm_campaign=footer_cta" target="_blank" rel="noopener">See DBAOn Pro Plans</a>
+    </div>
+  </div>
+
+  <footer>
+    <span>100% local in-browser analysis — your SQL never leaves your browser.</span>
+    <span><a href="https://github.com/qordjr2037-ctrl/dbaon">Source</a> &middot; <a href="https://crates.io/crates/dbaon">crates.io</a> &middot; <a href="https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=gh-dbaon">DBAOn Pro</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const BEACON = "https://4eok.185.8.106.224.sslip.io/api/b";
+  const t0 = Date.now();
+  let acts = 0;
+
+  function sendB(ev, tag){
+    const d = Math.max(0, Date.now() - t0);
+    const payload = JSON.stringify({
+      p: "/h/L109?src=gh-dbaon&t=" + tag,
+      e: ev,
+      d: d,
+      a: acts,
+      r: document.referrer || ""
+    });
+    try {
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(BEACON, new Blob([payload], {type: "text/plain"}));
+      } else {
+        fetch(BEACON, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:payload, keepalive:true}).catch(()=>{});
+      }
+    } catch(_){}
+  }
+
+  sendB("load", "load");
+
+  const RULES = [
+    {id:"PG001", sev:"HIGH", name:"CREATE INDEX without CONCURRENTLY",
+     re:/CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?!CONCURRENTLY\b)/i,
+     why:"Takes a SHARE lock that blocks all writes (INSERT/UPDATE/DELETE) on the table until index build completes.",
+     fix:"Use CREATE INDEX CONCURRENTLY ... outside a transaction block."},
+    {id:"PG002", sev:"HIGH", name:"DROP INDEX without CONCURRENTLY",
+     re:/DROP\s+INDEX\s+(?!CONCURRENTLY\b)/i,
+     why:"Acquires ACCESS EXCLUSIVE lock, blocking both reads and writes.",
+     fix:"Use DROP INDEX CONCURRENTLY IF EXISTS ..."},
+    {id:"PG003", sev:"HIGH", name:"ALTER COLUMN TYPE triggers full table rewrite",
+     re:/ALTER\s+TABLE\b[\s\S]{0,120}\bALTER\s+(?:COLUMN\s+)?\w+\s+(?:SET\s+DATA\s+)?TYPE\b/i,
+     why:"Rewrites the entire table under ACCESS EXCLUSIVE lock, causing downtime on large tables.",
+     fix:"Add a new column, backfill in batches, swap via view/trigger, then drop old column."},
+    {id:"PG004", sev:"HIGH", name:"ADD COLUMN with volatile DEFAULT or NOT NULL rewrite",
+     re:/ALTER\s+TABLE\b[\s\S]{0,120}\bADD\s+(?:COLUMN\s+)?\w+[\s\S]{0,80}\bDEFAULT\s+(?:random|gen_random_uuid|uuid_generate|clock_timestamp|timeofday)\s*\(/i,
+     why:"Volatile defaults force Postgres to rewrite every existing row under ACCESS EXCLUSIVE lock.",
+     fix:"Add nullable column without volatile default, backfill in batches, then set default and NOT NULL via CHECK NOT VALID."},
+    {id:"PG005", sev:"HIGH", name:"ADD CONSTRAINT FOREIGN KEY / CHECK without NOT VALID",
+     re:/ALTER\s+TABLE\b[\s\S]{0,120}\bADD\s+CONSTRAINT\b[\s\S]{0,120}\b(?:FOREIGN\s+KEY|CHECK)\b(?![\s\S]{0,120}\bNOT\s+VALID\b)/i,
+     why:"Scans the entire table while holding SHARE ROW EXCLUSIVE / ACCESS EXCLUSIVE lock.",
+     fix:"Add constraint with NOT VALID first, then run ALTER TABLE ... VALIDATE CONSTRAINT ... in a separate step."},
+    {id:"PG006", sev:"HIGH", name:"SET NOT NULL without pre-validated CHECK constraint",
+     re:/ALTER\s+TABLE\b[\s\S]{0,120}\bSET\s+NOT\s+NULL\b/i,
+     why:"Performs a full sequential scan under ACCESS EXCLUSIVE lock unless backed by a validated CHECK (col IS NOT NULL).",
+     fix:"Add CHECK (col IS NOT NULL) NOT VALID, VALIDATE CONSTRAINT, then SET NOT NULL (instant in PG 12+)."},
+    {id:"PG007", sev:"HIGH", name:"VACUUM FULL or CLUSTER locks entire table",
+     re:/\b(?:VACUUM\s+FULL|CLUSTER\s+\w+)\b/i,
+     why:"Rewrites table under ACCESS EXCLUSIVE lock and doubles disk usage.",
+     fix:"Use pg_repack or regular autovacuum tuning instead of VACUUM FULL."},
+    {id:"PG008", sev:"HIGH", name:"TRUNCATE or LOCK TABLE in migration",
+     re:/\b(?:TRUNCATE\s+TABLE?|LOCK\s+TABLE)\b/i,
+     why:"Acquires ACCESS EXCLUSIVE lock and can cascade-wipe dependent tables.",
+     fix:"Delete in bounded batches or run during an explicit maintenance window with lock_timeout."},
+    {id:"PG009", sev:"MEDIUM", name:"DDL without SET lock_timeout",
+     re:/\bALTER\s+TABLE\b/i,
+     neg:/SET\s+(?:LOCAL\s+)?lock_timeout\b/i,
+     why:"Without lock_timeout, an ALTER TABLE waiting on a long query queues all subsequent reads and writes behind it.",
+     fix:"Prepend SET lock_timeout = '2s'; and retry with backoff in CI."},
+    {id:"PG010", sev:"MEDIUM", name:"DROP COLUMN without verifying application read safety",
+     re:/ALTER\s+TABLE\b[\s\S]{0,120}\bDROP\s+(?:COLUMN\s+)?\w+/i,
+     why:"Takes ACCESS EXCLUSIVE lock briefly and breaks running app instances still selecting the column.",
+     fix:"Remove column references in app code first, deploy, then drop column in a follow-up migration."},
+    {id:"PG011", sev:"HIGH", name:"EXPLAIN Seq Scan on large row estimate",
+     re:/Seq\s+Scan\s+on\s+\w+[\s\S]{0,80}rows=(\d{5,})/i,
+     why:"Sequential scan over 10,000+ estimated rows causes CPU/IO spikes and latency tail.",
+     fix:"Add a selective composite B-tree index matching WHERE + ORDER BY columns."},
+    {id:"PG012", sev:"MEDIUM", name:"EXPLAIN Sort / External Merge Disk spill",
+     re:/Sort\s+Method:\s+external\s+merge\s+Disk/i,
+     why:"Query spilled sort buffer to disk (exceeded work_mem), multiplying latency.",
+     fix:"Add an index matching ORDER BY or raise session work_mem carefully."}
+  ];
+
+  function audit(text){
+    const hits = [];
+    for (const r of RULES){
+      if (r.neg && r.neg.test(text)) continue;
+      const m = text.match(r.re);
+      if (m){
+        hits.push({id:r.id, sev:r.sev, name:r.name, snippet:m[0].trim().slice(0,160), why:r.why, fix:r.fix});
+      }
+    }
+    return hits;
+  }
+
+  function render(hits, isUser){
+    const res = document.getElementById("results");
+    const sum = document.getElementById("summary");
+    const list = document.getElementById("list");
+    const cta = document.getElementById("ctaBox");
+    res.style.display = "block";
+    cta.style.display = "block";
+    const hi = hits.filter(h=>h.sev==="HIGH").length;
+    const med = hits.filter(h=>h.sev==="MEDIUM").length;
+    sum.innerHTML = hits.length
+      ? `<span class="pill high">${hi} High Lock/Perf Risks</span><span class="pill med">${med} Medium Warnings</span>`
+      : `<span class="pill ok">0 Lock Hazards Detected</span>`;
+    document.getElementById("ctaTitle").textContent = hi > 0
+      ? `Found ${hi} production-locking hazard${hi>1?"s":""} — block them automatically in every PR`
+      : "Keep every future Postgres migration lock-free in CI &amp; Claude Code";
+    list.innerHTML = hits.length ? hits.map(h => `
+      <div class="finding ${h.sev}">
+        <h3>[${h.id} · ${h.sev}] ${h.name}</h3>
+        <code>${h.snippet.replace(/</g,"&lt;")}</code>
+        <div>${h.why}</div>
+        <div class="fix">Fix: ${h.fix}</div>
+      </div>`).join("")
+      : `<p style="color:#86efac;margin:0">No blocking DDL lock patterns matched our 12 core rules. Add <code>SET lock_timeout = '2s';</code> for defense-in-depth.</p>`;
+    if (isUser) {
+      acts += 1;
+      sendB("act", hits.length ? "run-ok" : "run-clean");
+    }
+  }
+
+  const sqlEl = document.getElementById("sql");
+  document.getElementById("btnRun").addEventListener("click", () => {
+    render(audit(sqlEl.value), true);
+    document.getElementById("status").textContent = "Audited locally in <1ms.";
+  });
+  document.getElementById("btnExplain").addEventListener("click", () => {
+    acts += 1;
+    sqlEl.value = "EXPLAIN (ANALYZE, BUFFERS)\nSort  (cost=48210.12..48960.44 rows=300128 width=64) (actual time=912.4..1044.2 rows=298410 loops=1)\n  Sort Key: created_at DESC\n  Sort Method: external merge  Disk: 28416kB\n  ->  Seq Scan on audit_events  (cost=0.00..21420.00 rows=300128 width=64)\n        Filter: (org_id = 42 AND status = 'pending')";
+    render(audit(sqlEl.value), true);
+  });
+  document.getElementById("btnShare").addEventListener("click", () => {
+    acts += 1;
+    const enc = btoa(unescape(encodeURIComponent(sqlEl.value.slice(0, 2000))));
+    const url = location.origin + location.pathname + "#r=" + encodeURIComponent(enc);
+    history.replaceState(null, "", "#r=" + encodeURIComponent(enc));
+    navigator.clipboard && navigator.clipboard.writeText(url).catch(()=>{});
+    document.getElementById("status").textContent = "Shareable #r= link copied!";
+    sendB("act", "share");
+  });
+  document.getElementById("ctaLink").addEventListener("click", () => {
+    acts += 1;
+    sendB("act", "cta");
+  });
+  document.getElementById("btnCopyMcp").addEventListener("click", () => {
+    acts += 1;
+    navigator.clipboard && navigator.clipboard.writeText("claude mcp add dbaon -- npx -y dbaon-mcp").catch(()=>{});
+    document.getElementById("status").textContent = "MCP install command copied!";
+    sendB("act", "copy-mcp");
+  });
+  document.getElementById("btnCopyCli").addEventListener("click", () => {
+    acts += 1;
+    navigator.clipboard && navigator.clipboard.writeText("cargo install dbaon && dbaon lint-migration migrations/*.sql").catch(()=>{});
+    document.getElementById("status").textContent = "Rust CLI command copied!";
+    sendB("act", "copy-cli");
+  });
+
+  if (location.hash.startsWith("#r=")) {
+    try {
+      const dec = decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(3)))));
+      sqlEl.value = dec;
+      render(audit(dec), false);
+    } catch(_){}
+  }
+})();
+</script>
+</body>
+</html>

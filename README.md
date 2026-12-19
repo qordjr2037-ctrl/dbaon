@@ -2,6 +2,8 @@
 
 Postgres checks you can run in one command: slow queries, unused and duplicate indexes, foreign keys without indexes, sequential-scan hot spots, dead tuples, cache hit ratio. Plus a linter that flags migration statements that lock or rewrite tables.
 
+**[Try Online in Browser (Zero Install)](https://qordjr2037-ctrl.github.io/dbaon/)** — paste any PostgreSQL migration SQL or `EXPLAIN` plan for instant client-side lock &amp; slow-query analysis with shareable `#r=` links.
+
 ```
 pipx install "git+https://github.com/qordjr2037-ctrl/dbaon#egg=dbaon[pg]"
 dbaon check postgres://user:pass@host:5432/app
