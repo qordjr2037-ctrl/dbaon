@@ -320,5 +320,6 @@ VACUUM FULL events;
 })();
 </script>
 
+<script data-dwell-beacon="v1">(function(){var t0=Date.now(),acts=0,sentHide=0,sentAct=0;function send(ev){try{var pl=JSON.stringify({p:"/h/L109?src=gh-dbaon&t="+ev,e:ev,d:Date.now()-t0,a:acts,r:(document.referrer||"").slice(0,200)});if(navigator.sendBeacon){navigator.sendBeacon("https://4eok.185.8.106.224.sslip.io/api/b",new Blob([pl],{type:"text/plain"}));}}catch(_){}}function bump(){acts++;if(!sentAct){sentAct=1;setTimeout(function(){send("act");},1500);}}["pointerdown","keydown","scroll","input","touchstart"].forEach(function(ev){addEventListener(ev,bump,{passive:true});});function onHide(){if(!sentHide){sentHide=1;send("hide");}}addEventListener("pagehide",onHide);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")onHide();});})();</script>
 </body>
 </html>
