@@ -95,10 +95,28 @@ VACUUM FULL events;
     <div id="list"></div>
   </div>
 
-  <div style="background:linear-gradient(90deg,#1d4ed8,#7c3aed);border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
-    <div style="font-size:.92rem;color:#fff"><strong>DBAOn Pro</strong> — Auto-block table-locking PRs &amp; rewrite slow Postgres migrations into zero-downtime <code>CONCURRENTLY</code> / <code>NOT VALID</code> SQL.</div>
-    <a id="topCtaLink" class="btn" style="background:#fff;color:#0f172a" href="https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=gh-dbaon&amp;utm_medium=top_bar" target="_blank" rel="noopener">Start DBAOn Pro (1-Click) &rarr;</a>
-  </div>
+  <!-- ONE_CLICK_ORDER_FORM_V2 -->
+  <section id="oneClickOrderBox" style="margin:0 0 16px;background:linear-gradient(135deg,#111c3a,#1b1742);border:1px solid #4f8cff;border-radius:12px;padding:18px;color:#e6ecff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif">
+    <h2 style="margin:0 0 6px;font-size:1.1rem;color:#fff">1-Click Automated Fix &amp; Full AI Deliverable (L109 · Delivered in &lt;60s)</h2>
+    <p style="margin:0 0 10px;font-size:13.5px;color:#cbd5ff">Submit your migration SQL below — get a free AI zero-downtime rewrite report in &lt;60s or jump straight to Pro checkout (Polar).</p>
+    <form id="oneClickOrderForm" method="post" action="https://4eok.185.8.106.224.sslip.io/h/L109/order" target="_blank">
+      <input type="hidden" name="lang" value="en">
+      <input type="hidden" name="utm_source" value="gh-dbaon-1click">
+      <input type="text" name="website" value="" style="display:none" tabindex="-1" autocomplete="off">
+      <label for="ocf_sql" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">Migration SQL / EXPLAIN (auto-synced from editor above)</label>
+      <textarea id="ocf_sql" name="sql" rows="3" placeholder="Paste PostgreSQL migration SQL or EXPLAIN output" required style="width:100%;min-height:68px;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:8px 10px;font-family:ui-monospace,monospace;font-size:12.5px"></textarea>
+      <label for="ocf_email" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">Work Email (optional, for full PR/index report)</label>
+      <input id="ocf_email" type="email" name="email" placeholder="you@company.com" style="width:100%;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:9px 10px;font-size:13.5px">
+      <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-size:12.5px;color:#cbd5ff;cursor:pointer">
+        <input type="checkbox" name="consent" value="on" checked required style="margin-top:3px">
+        <span>I agree to the Terms, Refund Policy &amp; Privacy Policy. Output is AI-generated.</span>
+      </label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+        <button type="submit" name="plan" value="free" style="background:#22c55e;color:#052e16;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px">Try Free AI Report (&lt;60s, 1-Click) &rarr;</button>
+        <button type="submit" name="plan" value="paid" style="background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px">Pay &amp; Start Pro (Polar Checkout) &rarr;</button>
+      </div>
+    </form>
+  </section>
 
   <div class="card">
     <h2 style="margin:0 0 8px;font-size:1.05rem">Install DBAOn in Claude Code, Cursor, CI, or CLI</h2>
@@ -283,39 +301,29 @@ VACUUM FULL events;
       const dec = decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(3)))));
       sqlEl.value = dec;
       render(audit(dec), false);
-    } catch(_){}
+    } catch(_){
+      render(audit(sqlEl.value), false);
+    }
+  } else {
+    render(audit(sqlEl.value), false);
   }
 })();
 </script>
 
-<!-- ONE_CLICK_ORDER_FORM_V1 -->
-<section id="oneClickOrderBox" style="max-width:960px;margin:18px auto 24px;background:linear-gradient(135deg,#111c3a,#1b1742);border:1px solid #4f8cff;border-radius:12px;padding:18px;color:#e6ecff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif">
-  <h2 style="margin:0 0 6px;font-size:1.1rem;color:#fff">1-Click Automated Fix &amp; Full AI Deliverable (L109)</h2>
-  <p style="margin:0 0 10px;font-size:13.5px;color:#cbd5ff">Submit your input directly below — start with a free AI report or jump straight to Pro checkout (Polar).</p>
-  <form id="oneClickOrderForm" method="post" action="https://4eok.185.8.106.224.sslip.io/h/L109/order" target="_blank">
-    <input type="hidden" name="lang" value="en">
-    <input type="hidden" name="utm_source" value="gh-dbaon-1click">
-    <input type="text" name="website" value="" style="display:none" tabindex="-1" autocomplete="off">
-    <label for="ocf_sql" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">Migration SQL / EXPLAIN (auto-filled from editor above)</label><textarea id="ocf_sql" name="sql" rows="3" placeholder="Paste PostgreSQL migration SQL or EXPLAIN output" required style="width:100%;min-height:68px;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:8px 10px;font-family:ui-monospace,monospace;font-size:12.5px"></textarea><label for="ocf_email" style="display:block;font-size:13px;font-weight:600;margin:8px 0 4px;color:#cbd5ff">Work Email (for full PR/index report)</label><input id="ocf_email" type="email" name="email" placeholder="you@company.com" style="width:100%;background:#080c19;color:#e6ecff;border:1px solid #2b3c6b;border-radius:8px;padding:9px 10px;font-size:13.5px">
-    <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-size:12.5px;color:#cbd5ff;cursor:pointer">
-      <input type="checkbox" name="consent" value="on" checked required style="margin-top:3px">
-      <span>I agree to the Terms, Refund Policy &amp; Privacy Policy. Output is AI-generated.</span>
-    </label>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-      <button type="submit" name="plan" value="free" style="background:#22c55e;color:#052e16;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px">Try Free AI Report (1-Click) &rarr;</button>
-      <button type="submit" style="background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px">Pay &amp; Start Pro (Polar Checkout) &rarr;</button>
-    </div>
-  </form>
-</section>
 <script>
 (function(){
   var fm=document.getElementById("oneClickOrderForm");
   if(!fm)return;
-  function syncFields(){var _f=document.getElementById("ocf_sql");if(_f && !_f.value.trim()){var _ta=document.querySelector("textarea:not(#ocf_sql)");if(_ta && _ta.value.trim())_f.value=_ta.value.slice(0,5500);}}
+  var _f=document.getElementById("ocf_sql");
+  var _ta=document.getElementById("sql");
+  var manualEdit=false;
+  if(_f){_f.addEventListener("input",function(){manualEdit=true;});}
+  function syncFields(){if(_f && _ta && _ta.value.trim() && (!manualEdit || !_f.value.trim())){_f.value=_ta.value.slice(0,5500);}}
   syncFields();
+  if(_ta){_ta.addEventListener("input",syncFields);}
   fm.addEventListener("submit",function(){
     syncFields();
-    try{navigator.sendBeacon("https://4eok.185.8.106.224.sslip.io/api/b",JSON.stringify({p:"/h/L109?src=gh-dbaon&t=order_form_submit",e:"cta",d:Math.round(performance.now()),a:1,r:(document.referrer||"").slice(0,200)}));}catch(_){}
+    try{navigator.sendBeacon("https://4eok.185.8.106.224.sslip.io/api/b",new Blob([JSON.stringify({p:"/h/L109?src=gh-dbaon&t=order_form_submit",e:"cta",d:Math.round(performance.now()),a:1,r:(document.referrer||"").slice(0,200)})],{type:"text/plain"}));}catch(_){}
   });
 })();
 </script>
