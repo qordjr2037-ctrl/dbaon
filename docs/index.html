@@ -545,5 +545,36 @@ VACUUM FULL events;
 })();
 </script>
 
+<!-- dev-tap-trusted-guard-v1 -->
+<script>
+(function(){
+  if (window._devTapTrustedGuardInit) return;
+  window._devTapTrustedGuardInit = true;
+  window._devTapTrustedTs = 0;
+  function markTrusted(ev){
+    if (ev && ev.isTrusted) window._devTapTrustedTs = Date.now();
+  }
+  ["pointerdown","mousedown","touchstart","keydown","click"].forEach(function(evt){
+    document.addEventListener(evt, markTrusted, true);
+  });
+  function isAutoBot(){
+    var ua = navigator.userAgent || "";
+    return /Edge\/1[2-8]\.|HeadlessChrome|PhantomJS|Playwright|Puppeteer/i.test(ua) || !!navigator.webdriver;
+  }
+  document.addEventListener("submit", function(ev){
+    var fm = ev.target;
+    if (!fm || fm.tagName !== "FORM") return;
+    var act = fm.getAttribute("action") || "";
+    if (act.indexOf("/order") === -1) return;
+    if (isAutoBot()){
+      ev.preventDefault(); ev.stopImmediatePropagation(); return false;
+    }
+    var recent = window._devTapTrustedTs && (Date.now() - window._devTapTrustedTs) <= 2500;
+    if (!ev.isTrusted && !recent){
+      ev.preventDefault(); ev.stopImmediatePropagation(); return false;
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
