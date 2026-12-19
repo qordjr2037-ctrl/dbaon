@@ -8,12 +8,20 @@
     "source": "github",
     "subfolder": "mcp"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "dbaon-mcp",
       "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/qordjr2037-ctrl/dbaon/releases/download/v1.2.1/dbaon-mcp-0.1.1.mcpb",
+      "fileSha256": "458d65062bf2bd12085195887a1df8119e0a39953efb7d2a04d18f527be07114",
       "transport": {
         "type": "stdio"
       }

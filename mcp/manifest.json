@@ -1,0 +1,41 @@
+{
+  "manifest_version": "0.3",
+  "name": "dbaon",
+  "display_name": "dbaon: Postgres Migration Lock Linter MCP",
+  "version": "0.1.1",
+  "description": "Local stdio MCP server that flags Postgres migration SQL locking or rewriting tables before your agent applies it.",
+  "author": {
+    "name": "DeskWorks AI",
+    "url": "https://github.com/qordjr2037-ctrl/dbaon"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qordjr2037-ctrl/dbaon"
+  },
+  "homepage": "https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=dbaon-mcp",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/index.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "lint_migration_sql",
+      "description": "Lint raw PostgreSQL migration SQL for table locks, table rewrites, and missing lock_timeout."
+    },
+    {
+      "name": "lint_migration_files",
+      "description": "Lint local PostgreSQL migration SQL files or globs for production lock hazards."
+    }
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=16.0.0"
+    }
+  }
+}
