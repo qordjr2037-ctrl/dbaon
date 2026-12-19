@@ -10,6 +10,13 @@
 <meta property="og:description" content="Zero-install Postgres migration safety check. Flag table locks, rewrites, and seq-scan hot spots in 1 second.">
 <meta property="og:url" content="https://qordjr2037-ctrl.github.io/dbaon/">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://qordjr2037-ctrl.github.io/dbaon/og-preview.png">
+<meta property="og:image:alt" content="DBAOn PostgreSQL Migration Lock &amp; Slow Query Linter">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DBAOn — PostgreSQL Migration Lock &amp; Slow Query Linter">
+<meta name="twitter:description" content="Zero-install Postgres migration safety check. Flag table locks, rewrites, and seq-scan hot spots in 1 second.">
+<meta name="twitter:image" content="https://qordjr2037-ctrl.github.io/dbaon/og-preview.png">
+<link rel="icon" type="image/png" href="logo.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"DBAOn PostgreSQL Migration Lock & Slow Query Linter","applicationCategory":"DeveloperApplication","operatingSystem":"Web, CLI, MCP","url":"https://qordjr2037-ctrl.github.io/dbaon/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
@@ -59,6 +66,11 @@ footer a{color:#93c5fd}
     </div>
   </header>
 
+  <div id="phBanner" style="display:none;background:linear-gradient(90deg,#da552f,#ea580c);border-radius:10px;padding:12px 16px;margin-bottom:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border:1px solid rgba(255,255,255,.25)">
+    <div style="font-size:.92rem;color:#fff"><strong>&#128049; Welcome Product Hunt Makers!</strong> Paste any Postgres migration SQL below or tap once for a free &lt;60s AI zero-downtime rewrite (No Email).</div>
+    <button type="button" id="phFreeBtn" style="background:#fff;color:#c2410c;font-weight:800;border-radius:8px;padding:8px 14px;border:0;cursor:pointer">&#9889; 1-Tap Free PH Rewrite &rarr;</button>
+  </div>
+
   <div style="background:linear-gradient(90deg,#1d4ed8,#7c3aed);border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
     <div style="font-size:.92rem;color:#fff"><strong>DBAOn</strong> — Auto-block table-locking PRs &amp; rewrite slow Postgres migrations into zero-downtime <code>CONCURRENTLY</code> / <code>NOT VALID</code> SQL in &lt;60s.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -78,6 +90,7 @@ VACUUM FULL events;
 </textarea>
     <div class="row">
       <button id="btnRun">Run Lock &amp; Perf Audit</button>
+      <button id="btnOrm" class="sec">Load Drizzle/Prisma Sample</button>
       <button id="btnExplain" class="sec">Load EXPLAIN Sample</button>
       <button id="btnShare" class="sec">Copy Shareable Link (#r=)</button>
       <button id="btnPrBadge" class="sec">Copy PR Comment Badge (MD)</button>
@@ -179,52 +192,64 @@ VACUUM FULL events;
     {id:"PG001", sev:"HIGH", name:"CREATE INDEX without CONCURRENTLY",
      re:/CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?!CONCURRENTLY\b)/i,
      why:"Takes a SHARE lock that blocks all writes (INSERT/UPDATE/DELETE) on the table until index build completes.",
-     fix:"Use CREATE INDEX CONCURRENTLY ... outside a transaction block."},
+     fix:"Use CREATE INDEX CONCURRENTLY ... outside a transaction block.",
+     safeSql:"SET lock_timeout = '2s';\nCREATE INDEX CONCURRENTLY IF NOT EXISTS idx_name ON your_table (col);"},
     {id:"PG002", sev:"HIGH", name:"DROP INDEX without CONCURRENTLY",
      re:/DROP\s+INDEX\s+(?!CONCURRENTLY\b)/i,
      why:"Acquires ACCESS EXCLUSIVE lock, blocking both reads and writes.",
-     fix:"Use DROP INDEX CONCURRENTLY IF EXISTS ..."},
+     fix:"Use DROP INDEX CONCURRENTLY IF EXISTS ...",
+     safeSql:"DROP INDEX CONCURRENTLY IF EXISTS idx_name;"},
     {id:"PG003", sev:"HIGH", name:"ALTER COLUMN TYPE triggers full table rewrite",
      re:/ALTER\s+TABLE\b[\s\S]{0,120}\bALTER\s+(?:COLUMN\s+)?\w+\s+(?:SET\s+DATA\s+)?TYPE\b/i,
      why:"Rewrites the entire table under ACCESS EXCLUSIVE lock, causing downtime on large tables.",
-     fix:"Add a new column, backfill in batches, swap via view/trigger, then drop old column."},
+     fix:"Add a new column, backfill in batches, swap via view/trigger, then drop old column.",
+     safeSql:"SET lock_timeout = '2s';\n-- Step 1: add shadow column (instant metadata-only)\nALTER TABLE your_table ADD COLUMN new_col text;\n-- Step 2: backfill in batches of 5k rows, then swap in app"},
     {id:"PG004", sev:"HIGH", name:"ADD COLUMN with volatile DEFAULT or NOT NULL rewrite",
      re:/ALTER\s+TABLE\b[\s\S]{0,120}\bADD\s+(?:COLUMN\s+)?\w+[\s\S]{0,80}\bDEFAULT\s+(?:random|gen_random_uuid|uuid_generate|clock_timestamp|timeofday)\s*\(/i,
      why:"Volatile defaults force Postgres to rewrite every existing row under ACCESS EXCLUSIVE lock.",
-     fix:"Add nullable column without volatile default, backfill in batches, then set default and NOT NULL via CHECK NOT VALID."},
+     fix:"Add nullable column without volatile default, backfill in batches, then set default and NOT NULL via CHECK NOT VALID.",
+     safeSql:"SET lock_timeout = '2s';\nALTER TABLE your_table ADD COLUMN new_col uuid;\n-- Backfill in batches, then set default for new rows:\nALTER TABLE your_table ALTER COLUMN new_col SET DEFAULT gen_random_uuid();"},
     {id:"PG005", sev:"HIGH", name:"ADD CONSTRAINT FOREIGN KEY / CHECK without NOT VALID",
      re:/ALTER\s+TABLE\b[\s\S]{0,120}\bADD\s+CONSTRAINT\b[\s\S]{0,120}\b(?:FOREIGN\s+KEY|CHECK)\b(?![\s\S]{0,120}\bNOT\s+VALID\b)/i,
      why:"Scans the entire table while holding SHARE ROW EXCLUSIVE / ACCESS EXCLUSIVE lock.",
-     fix:"Add constraint with NOT VALID first, then run ALTER TABLE ... VALIDATE CONSTRAINT ... in a separate step."},
+     fix:"Add constraint with NOT VALID first, then run ALTER TABLE ... VALIDATE CONSTRAINT ... in a separate step.",
+     safeSql:"SET lock_timeout = '2s';\nALTER TABLE child_table ADD CONSTRAINT fk_name FOREIGN KEY (parent_id) REFERENCES parent_table(id) NOT VALID;\nALTER TABLE child_table VALIDATE CONSTRAINT fk_name;"},
     {id:"PG006", sev:"HIGH", name:"SET NOT NULL without pre-validated CHECK constraint",
      re:/ALTER\s+TABLE\b[\s\S]{0,120}\bSET\s+NOT\s+NULL\b/i,
      why:"Performs a full sequential scan under ACCESS EXCLUSIVE lock unless backed by a validated CHECK (col IS NOT NULL).",
-     fix:"Add CHECK (col IS NOT NULL) NOT VALID, VALIDATE CONSTRAINT, then SET NOT NULL (instant in PG 12+)."},
+     fix:"Add CHECK (col IS NOT NULL) NOT VALID, VALIDATE CONSTRAINT, then SET NOT NULL (instant in PG 12+).",
+     safeSql:"SET lock_timeout = '2s';\nALTER TABLE your_table ADD CONSTRAINT chk_col_nn CHECK (col IS NOT NULL) NOT VALID;\nALTER TABLE your_table VALIDATE CONSTRAINT chk_col_nn;\nALTER TABLE your_table ALTER COLUMN col SET NOT NULL;"},
     {id:"PG007", sev:"HIGH", name:"VACUUM FULL or CLUSTER locks entire table",
      re:/\b(?:VACUUM\s+FULL|CLUSTER\s+\w+)\b/i,
      why:"Rewrites table under ACCESS EXCLUSIVE lock and doubles disk usage.",
-     fix:"Use pg_repack or regular autovacuum tuning instead of VACUUM FULL."},
+     fix:"Use pg_repack or regular autovacuum tuning instead of VACUUM FULL.",
+     safeSql:"-- Run outside migration via pg_repack (no ACCESS EXCLUSIVE lock):\n-- pg_repack --table your_table --no-order $DATABASE_URL"},
     {id:"PG008", sev:"HIGH", name:"TRUNCATE or LOCK TABLE in migration",
      re:/\b(?:TRUNCATE\s+TABLE?|LOCK\s+TABLE)\b/i,
      why:"Acquires ACCESS EXCLUSIVE lock and can cascade-wipe dependent tables.",
-     fix:"Delete in bounded batches or run during an explicit maintenance window with lock_timeout."},
+     fix:"Delete in bounded batches or run during an explicit maintenance window with lock_timeout.",
+     safeSql:"SET lock_timeout = '2s';\nDELETE FROM your_table WHERE id IN (SELECT id FROM your_table LIMIT 5000);"},
     {id:"PG009", sev:"MEDIUM", name:"DDL without SET lock_timeout",
      re:/\bALTER\s+TABLE\b/i,
      neg:/SET\s+(?:LOCAL\s+)?lock_timeout\b/i,
      why:"Without lock_timeout, an ALTER TABLE waiting on a long query queues all subsequent reads and writes behind it.",
-     fix:"Prepend SET lock_timeout = '2s'; and retry with backoff in CI."},
+     fix:"Prepend SET lock_timeout = '2s'; and retry with backoff in CI.",
+     safeSql:"SET lock_timeout = '2s';\nSET statement_timeout = '15s';"},
     {id:"PG010", sev:"MEDIUM", name:"DROP COLUMN without verifying application read safety",
      re:/ALTER\s+TABLE\b[\s\S]{0,120}\bDROP\s+(?:COLUMN\s+)?\w+/i,
      why:"Takes ACCESS EXCLUSIVE lock briefly and breaks running app instances still selecting the column.",
-     fix:"Remove column references in app code first, deploy, then drop column in a follow-up migration."},
+     fix:"Remove column references in app code first, deploy, then drop column in a follow-up migration.",
+     safeSql:"SET lock_timeout = '2s';\n-- Deploy app without column reads first, then:\nALTER TABLE your_table DROP COLUMN IF EXISTS old_col;"},
     {id:"PG011", sev:"HIGH", name:"EXPLAIN Seq Scan on large row estimate",
      re:/Seq\s+Scan\s+on\s+\w+[\s\S]{0,80}rows=(\d{5,})/i,
      why:"Sequential scan over 10,000+ estimated rows causes CPU/IO spikes and latency tail.",
-     fix:"Add a selective composite B-tree index matching WHERE + ORDER BY columns."},
+     fix:"Add a selective composite B-tree index matching WHERE + ORDER BY columns.",
+     safeSql:"CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_tbl_filter_sort ON your_table (filter_col, sort_col DESC);"},
     {id:"PG012", sev:"MEDIUM", name:"EXPLAIN Sort / External Merge Disk spill",
      re:/Sort\s+Method:\s+external\s+merge\s+Disk/i,
      why:"Query spilled sort buffer to disk (exceeded work_mem), multiplying latency.",
-     fix:"Add an index matching ORDER BY or raise session work_mem carefully."}
+     fix:"Add an index matching ORDER BY or raise session work_mem carefully.",
+     safeSql:"CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_tbl_order ON your_table (order_col DESC);"}
   ];
 
   function audit(text){
@@ -233,7 +258,7 @@ VACUUM FULL events;
       if (r.neg && r.neg.test(text)) continue;
       const m = text.match(r.re);
       if (m){
-        hits.push({id:r.id, sev:r.sev, name:r.name, snippet:m[0].trim().slice(0,160), why:r.why, fix:r.fix});
+        hits.push({id:r.id, sev:r.sev, name:r.name, snippet:m[0].trim().slice(0,160), why:r.why, fix:r.fix, safeSql:r.safeSql||""});
       }
     }
     return hits;
@@ -254,14 +279,26 @@ VACUUM FULL events;
     document.getElementById("ctaTitle").textContent = hi > 0
       ? `Found ${hi} production-locking hazard${hi>1?"s":""} — block them automatically in every PR`
       : "Keep every future Postgres migration lock-free in CI &amp; Claude Code";
-    list.innerHTML = hits.length ? hits.map(h => `
+    list.innerHTML = hits.length ? hits.map((h, idx) => `
       <div class="finding ${h.sev}">
         <h3>[${h.id} · ${h.sev}] ${h.name}</h3>
         <code>${h.snippet.replace(/</g,"&lt;")}</code>
         <div>${h.why}</div>
         <div class="fix">Fix: ${h.fix}</div>
+        ${h.safeSql ? `<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="sec copy-safe-btn" data-idx="${idx}" style="padding:5px 10px;font-size:.8rem">&#128203; Copy Safe Zero-Downtime SQL</button></div>` : ""}
       </div>`).join("")
       : `<p style="color:#86efac;margin:0">No blocking DDL lock patterns matched our 12 core rules. Add <code>SET lock_timeout = '2s';</code> for defense-in-depth.</p>`;
+    list.querySelectorAll(".copy-safe-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const h = hits[Number(btn.getAttribute("data-idx"))];
+        if (!h || !h.safeSql) return;
+        acts += 1;
+        navigator.clipboard && navigator.clipboard.writeText(h.safeSql).catch(()=>{});
+        btn.textContent = "Copied Safe SQL!";
+        setTimeout(() => { btn.textContent = "Copy Safe Zero-Downtime SQL"; }, 1800);
+        sendB("act", "copy-safe-sql");
+      });
+    });
     if (isUser) {
       acts += 1;
       sendB("act", hits.length ? "run-ok" : "run-clean");
@@ -273,6 +310,15 @@ VACUUM FULL events;
     render(audit(sqlEl.value), true);
     document.getElementById("status").textContent = "Audited locally in <1ms.";
   });
+  const btnOrm = document.getElementById("btnOrm");
+  if (btnOrm) {
+    btnOrm.addEventListener("click", () => {
+      acts += 1;
+      sqlEl.value = "-- Drizzle / Prisma auto-generated migration (common production lock hazards)\nALTER TABLE \"subscriptions\" ALTER COLUMN \"plan_id\" SET NOT NULL;\nALTER TABLE \"subscriptions\" ADD CONSTRAINT \"subscriptions_org_id_fkey\" FOREIGN KEY (\"org_id\") REFERENCES \"orgs\"(\"id\") ON DELETE CASCADE;\nCREATE INDEX \"idx_subscriptions_status_created\" ON \"subscriptions\" (\"status\", \"created_at\");";
+      render(audit(sqlEl.value), true);
+      document.getElementById("status").textContent = "Loaded Drizzle/Prisma migration sample.";
+    });
+  }
   document.getElementById("btnExplain").addEventListener("click", () => {
     acts += 1;
     sqlEl.value = "EXPLAIN (ANALYZE, BUFFERS)\nSort  (cost=48210.12..48960.44 rows=300128 width=64) (actual time=912.4..1044.2 rows=298410 loops=1)\n  Sort Key: created_at DESC\n  Sort Method: external merge  Disk: 28416kB\n  ->  Seq Scan on audit_events  (cost=0.00..21420.00 rows=300128 width=64)\n        Filter: (org_id = 42 AND status = 'pending')";
@@ -370,11 +416,15 @@ VACUUM FULL events;
       if(el && el.href){el.href=el.href.replace(/utm_source=gh-dbaon\b/,"utm_source="+encodeURIComponent(("gh-dbaon-"+_u).slice(0,80)));}
     });
   }
-  var b1=document.getElementById("topFreeBtn"),b2=document.getElementById("ctaFreeBtn"),b3=document.getElementById("ctaPaidBtn"),b4=document.getElementById("resTopFreeBtn");
+  var b1=document.getElementById("topFreeBtn"),b2=document.getElementById("ctaFreeBtn"),b3=document.getElementById("ctaPaidBtn"),b4=document.getElementById("resTopFreeBtn"),b5=document.getElementById("phFreeBtn");
   if(b1){b1.addEventListener("click",triggerFree);}
   if(b2){b2.addEventListener("click",triggerFree);}
   if(b3){b3.addEventListener("click",triggerPaid);}
   if(b4){b4.addEventListener("click",triggerFree);}
+  if(b5){b5.addEventListener("click",triggerFree);}
+  var phEl=document.getElementById("phBanner");
+  var _isPh=/producthunt/i.test(location.search||"")||/producthunt/i.test(document.referrer||"");
+  if(phEl && _isPh){phEl.style.display="flex";}
   fm.addEventListener("submit",function(ev){
     if(_isBotUa()){ev.preventDefault();ev.stopImmediatePropagation();return false;}
     syncFields();
