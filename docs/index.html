@@ -90,7 +90,8 @@ VACUUM FULL events;
     <p>DBAOn Pro connects to your GitHub PRs and Postgres <code>pg_stat_statements</code> to block table-locking migrations, auto-generate zero-downtime <code>CONCURRENTLY</code> / <code>NOT VALID</code> rewrites, and track index bloat 24/7.</p>
     <div class="row" style="margin-top:0">
       <button type="button" id="ctaFreeBtn" style="background:#22c55e;color:#052e16;font-weight:700">Get Free Zero-Downtime SQL Rewrite (&lt;60s) &rarr;</button>
-      <a id="ctaLink" class="btn cta" href="https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=gh-dbaon&amp;utm_medium=webtool&amp;utm_campaign=result_cta" target="_blank" rel="noopener">Activate DBAOn Pro (Zero-Downtime Guard) &rarr;</a>
+      <button type="button" id="ctaPaidBtn" class="btn cta">Pay &amp; Start Pro (1-Click Polar) &rarr;</button>
+      <a id="ctaLink" class="btn sec" href="https://4eok.185.8.106.224.sslip.io/h/L109?utm_source=gh-dbaon&amp;utm_medium=webtool&amp;utm_campaign=result_cta" target="_blank" rel="noopener">Pro Plans &rarr;</a>
       <button id="btnCopyMcp" class="sec">Copy Claude / Cursor MCP Command</button>
     </div>
   </div>
@@ -348,9 +349,21 @@ VACUUM FULL events;
     var btn=fm.querySelector('button[name="plan"][value="free"]');
     if(btn && fm.requestSubmit){fm.requestSubmit(btn);}else{fm.submit();}
   }
-  var b1=document.getElementById("topFreeBtn"),b2=document.getElementById("ctaFreeBtn");
+  function triggerPaid(){
+    syncFields();
+    var btn=fm.querySelector('button[name="plan"][value="paid"]');
+    if(btn && fm.requestSubmit){fm.requestSubmit(btn);}else{fm.submit();}
+  }
+  if(_u){
+    ["topCtaLink","ctaLink"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el && el.href){el.href=el.href.replace(/utm_source=gh-dbaon\b/,"utm_source="+encodeURIComponent(("gh-dbaon-"+_u).slice(0,80)));}
+    });
+  }
+  var b1=document.getElementById("topFreeBtn"),b2=document.getElementById("ctaFreeBtn"),b3=document.getElementById("ctaPaidBtn");
   if(b1){b1.addEventListener("click",triggerFree);}
   if(b2){b2.addEventListener("click",triggerFree);}
+  if(b3){b3.addEventListener("click",triggerPaid);}
   fm.addEventListener("submit",function(){
     syncFields();
     try{navigator.sendBeacon("https://4eok.185.8.106.224.sslip.io/api/b",new Blob([JSON.stringify({p:"/h/L109?src=gh-dbaon&t=order_form_submit"+(_u?"&utm="+encodeURIComponent(_u.slice(0,40)):""),e:"cta",d:Math.round(performance.now()),a:1,r:(document.referrer||(_u?"utm:"+_u:"")).slice(0,200)})],{type:"text/plain"}));}catch(_){}
